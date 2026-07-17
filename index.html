@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2563eb">
+<meta name="description" content="Gérez votre budget carburant mensuel">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Gasoil">
+<title>Gasoil</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#2563eb;
+  --blue-light:#eff6ff;
+  --blue-mid:#bfdbfe;
+  --slate:#0f172a;
+  --slate-mid:#334155;
+  --slate-soft:#64748b;
+  --bg:#f8fafc;
+  --card:#ffffff;
+  --border:#e2e8f0;
+  --green:#16a34a;
+  --green-bg:#f0fdf4;
+  --red:#dc2626;
+  --red-bg:#fef2f2;
+  --yellow:#d97706;
+  --radius:14px;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.06);
+}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+  background:var(--bg);
+  color:var(--slate);
+  min-height:100vh;
+  padding:0 0 40px;
+}
+.app{
+  max-width:450px;
+  margin:0 auto;
+  padding:0 16px;
+}
+header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:20px 16px 12px;
+  max-width:450px;
+  margin:0 auto;
+}
+.logo{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.logo-icon{
+  width:36px;
+  height:36px;
+  background:var(--blue);
+  border-radius:10px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:18px;
+}
+.logo-text{
+  font-size:22px;
+  font-weight:700;
+  letter-spacing:-0.5px;
+  color:var(--slate);
+}
+.logo-text span{
+  color:var(--blue);
+}
+.gear-btn{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:10px;
+  width:38px;
+  height:38px;
+  font-size:18px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:var(--shadow);
+  transition:background .15s,transform .15s;
+}
+.gear-btn:hover{background:var(--blue-light);transform:rotate(30deg)}
+.card{
+  background:var(--card);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  padding:20px;
+  margin-bottom:14px;
+  border:1px solid var(--border);
+}
+.card-title{
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:.8px;
+  text-transform:uppercase;
+  color:var(--slate-soft);
+  margin-bottom:16px;
+}
+.config-card{display:none}
+.config-card.open{display:block}
+.field{margin-bottom:14px}
+.field label{
+  display:block;
+  font-size:13px;
+  font-weight:500;
+  color:var(--slate-mid);
+  margin-bottom:6px;
+}
+.field input{
+  width:100%;
+  padding:10px 12px;
+  border:1.5px solid var(--border);
+  border-radius:9px;
+  font-size:15px;
+  color:var(--slate);
+  background:var(--bg);
+  transition:border-color .15s,box-shadow .15s;
+  outline:none;
+}
+.field input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:10px 18px;
+  border-radius:9px;
+  font-size:14px;
+  font-weight:600;
+  cursor:pointer;
+  border:none;
+  transition:background .15s,transform .1s,box-shadow .15s;
+}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{background:#1d4ed8;box-shadow:0 2px 8px rgba(37,99,235,.35)}
+.btn-sm{padding:7px 13px;font-size:13px}
+.btn-ghost{background:transparent;color:var(--slate-soft);border:1.5px solid var(--border)}
+.btn-ghost:hover{background:var(--blue-light);color:var(--blue);border-color:var(--blue-mid)}
+.btn-danger{background:var(--red-bg);color:var(--red);border:1.5px solid #fecaca}
+.btn-danger:hover{background:#fee2e2}
+.btn-full{width:100%}
+.situation-grid{
+  display:block;
+}
+.stat-box{
+  background:var(--bg);
+  border-radius:10px;
+  padding:12px 14px;
+  border:1px solid var(--border);
+  margin-bottom:8px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.stat-box.wide{
+  display:flex;
+}
+.stat-box.accent{
+  background:var(--blue-light);
+  border-color:var(--blue-mid);
+}
+.stat-label{
+  font-size:13px;
+  color:var(--slate-soft);
+  font-weight:500;
+  line-height:1.3;
+}
+.stat-details{
+  text-align:right;
+}
+.stat-value{
+  font-size:16px;
+  font-weight:700;
+  color:var(--slate);
+  letter-spacing:-0.3px;
+}
+.stat-box.accent .stat-value{color:var(--blue)}
+.stat-sub{
+  font-size:11px;
+  color:var(--slate-soft);
+  margin-top:2px;
+}
+.stat-value.green{color:var(--green)}
+.stat-value.red{color:var(--red)}
+.input-row{
+  display:flex;
+  gap:10px;
+  align-items:flex-end;
+}
+.input-row .field{flex:1;margin-bottom:0}
+.history-list{list-style:none;display:flex;flex-direction:column;gap:8px}
+.history-item{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px 12px;
+  background:var(--bg);
+  border-radius:9px;
+  border:1px solid var(--border);
+}
+.day-badge{
+  background:var(--blue);
+  color:#fff;
+  border-radius:6px;
+  font-size:11px;
+  font-weight:700;
+  padding:3px 7px;
+  min-width:32px;
+  text-align:center;
+  flex-shrink:0;
+}
+.history-info{flex:1;min-width:0}
+.history-date{font-size:12px;color:var(--slate-soft)}
+.history-amount{font-size:15px;font-weight:600;color:var(--slate)}
+.edit-btn{
+  background:none;
+  border:none;
+  font-size:16px;
+  cursor:pointer;
+  padding:4px 6px;
+  border-radius:6px;
+  transition:background .12s;
+  flex-shrink:0;
+}
+.edit-btn:hover{background:var(--blue-light)}
+.empty-state{
+  text-align:center;
+  padding:24px 0 8px;
+  color:var(--slate-soft);
+  font-size:14px;
+}
+.archive-list{list-style:none;display:flex;flex-direction:column;gap:8px}
+.archive-item{
+  border:1px solid var(--border);
+  border-radius:10px;
+  overflow:hidden;
+}
+.archive-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:12px 14px;
+  background:var(--bg);
+  cursor:pointer;
+  user-select:none;
+}
+.archive-header:hover{background:var(--blue-light)}
+.archive-name{font-weight:600;font-size:14px}
+.archive-toggle{font-size:12px;color:var(--slate-soft)}
+.archive-detail{
+  display:none;
+  padding:12px 14px;
+  border-top:1px solid var(--border);
+  background:var(--card);
+}
+.archive-detail.open{display:block}
+.archive-stats{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin-bottom:12px;
+}
+.archive-stat{font-size:13px;color:var(--slate-mid)}
+.archive-stat strong{display:block;font-size:15px;color:var(--slate);font-weight:700}
+.archive-entries{list-style:none;display:flex;flex-direction:column;gap:6px}
+.archive-entry{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:13px;
+  padding:6px 10px;
+  background:var(--bg);
+  border-radius:7px;
+  border:1px solid var(--border);
+}
+.divider{height:1px;background:var(--border);margin:16px 0}
+.close-month-wrap{margin-top:4px}
+.pill{
+  display:inline-block;
+  font-size:11px;
+  font-weight:600;
+  padding:2px 8px;
+  border-radius:20px;
+  background:var(--blue-light);
+  color:var(--blue);
+  margin-left:6px;
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <div class="logo-icon">⛽</div>
+    <div class="logo-text">Gas<span>oil</span></div>
+  </div>
+  <button class="gear-btn" id="gearBtn" title="Configuration">⚙️</button>
+</header>
+<div class="app">
+  <div class="card config-card" id="configCard">
+    <div class="card-title">Configuration du mois</div>
+    <div class="field">
+      <label>Montant initial (DH)</label>
+      <input type="number" id="cfgInitial" placeholder="ex: 800" min="0" step="0.01">
+    </div>
+    <div class="field">
+      <label>Nombre de jours</label>
+      <input type="number" id="cfgDays" placeholder="ex: 26" min="1">
+    </div>
+    <button class="btn btn-primary btn-full" id="saveConfigBtn">Enregistrer</button>
+  </div>
+  <div class="card" id="situationCard">
+    <div class="card-title">Situation actuelle</div>
+    <div class="situation-grid">
+      <div class="stat-box accent">
+        <span class="stat-label">Restant / Initial (DH)</span>
+        <div class="stat-details">
+          <div class="stat-value" id="statBalance">—</div>
+          <div class="stat-sub" id="statBalanceSub">—</div>
+        </div>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Jours (Restants / Total)</span>
+        <div class="stat-details">
+          <div class="stat-value" id="statDays">—</div>
+        </div>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Total dépensé</span>
+        <div class="stat-details">
+          <div class="stat-value" id="statSpent">—</div>
+        </div>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Dép. moy. prévue / j</span>
+        <div class="stat-details">
+          <div class="stat-value" id="statAvg">—</div>
+        </div>
+      </div>
+      <div class="stat-box wide">
+        <span class="stat-label">Dépense autorisée / jour</span>
+        <div class="stat-details">
+          <div class="stat-value" id="statAllowed">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Ajouter une dépense</div>
+    <div class="input-row" style="margin-bottom:12px">
+      <div class="field">
+        <label>Montant dépensé (DH)</label>
+        <input type="number" id="entryAmount" placeholder="0.00" min="0" step="0.01">
+      </div>
+      <div class="field">
+        <label>Date</label>
+        <input type="date" id="entryDate">
+      </div>
+    </div>
+    <button class="btn btn-primary btn-full" id="addEntryBtn">+ Ajouter</button>
+  </div>
+  <div class="card" id="historyCard">
+    <div class="card-title">Historique <span class="pill" id="historyCount">0</span></div>
+    <ul class="history-list" id="historyList">
+      <li class="empty-state">Aucune dépense ce mois.</li>
+    </ul>
+    <div class="divider"></div>
+    <div class="close-month-wrap">
+      <button class="btn btn-danger btn-full btn-sm" id="closeMonthBtn">🔒 Clôturer le mois</button>
+    </div>
+  </div>
+  <div class="card" id="archivesCard">
+    <div class="card-title">Archives</div>
+    <ul class="archive-list" id="archiveList">
+      <li class="empty-state">Aucun mois clôturé.</li>
+    </ul>
+  </div>
+</div>
+<script>
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+const LS_DATA = 'gasoilData';
+const LS_ARCH = 'gasoilArchives';
+function loadData(){
+  try{return JSON.parse(localStorage.getItem(LS_DATA))||null}catch{return null}
+}
+function loadArchives(){
+  try{return JSON.parse(localStorage.getItem(LS_ARCH))||[]}catch{return []}
+}
+function saveData(d){localStorage.setItem(LS_DATA,JSON.stringify(d))}
+function saveArchives(a){localStorage.setItem(LS_ARCH,JSON.stringify(a))}
+let data = loadData() || {initial:0,balance:0,totalDays:0,remainingDays:0,history:[]};
+let archives = loadArchives();
+function todayISO(){
+  const d=new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function formatDate(iso){
+  if(!iso)return '';
+  const [y,m,d]=iso.split('-');
+  return new Date(y,m-1,d).toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'});
+}
+function fmt(n){return Number(n).toFixed(2)}
+function renderSituation(){
+  const {initial,balance,totalDays,remainingDays} = data;
+  document.getElementById('statBalance').textContent = initial>0 ? fmt(balance)+' DH' : '—';
+  document.getElementById('statBalanceSub').textContent = initial>0 ? '/ '+fmt(initial)+' DH' : 'Non configuré';
+  document.getElementById('statDays').textContent = initial>0 ? remainingDays+' / '+totalDays : '—';
+  const spent = initial - balance;
+  document.getElementById('statSpent').textContent = initial>0 ? fmt(spent)+' DH' : '—';
+  const avg = totalDays>0 ? initial/totalDays : 0;
+  document.getElementById('statAvg').textContent = initial>0 ? fmt(avg)+' DH/j' : '—';
+  const allowed = remainingDays>0 ? balance/remainingDays : 0;
+  const allowedEl = document.getElementById('statAllowed');
+  if(initial>0 && remainingDays>0){
+    allowedEl.textContent = fmt(allowed)+' DH/j';
+    allowedEl.className = 'stat-value '+(allowed>=avg?'green':'red');
+  } else if(initial>0 && remainingDays===0){
+    allowedEl.textContent = 'Mois terminé';
+    allowedEl.className = 'stat-value';
+  } else {
+    allowedEl.textContent = '—';
+    allowedEl.className = 'stat-value';
+  }
+}
+function renderHistory(){
+  const list = document.getElementById('historyList');
+  document.getElementById('historyCount').textContent = data.history.length;
+  if(!data.history.length){
+    list.innerHTML = '<li class="empty-state">Aucune dépense ce mois.</li>';
+    return;
+  }
+  list.innerHTML = data.history.map((e,i)=>`
+    <li class="history-item">
+      <span class="day-badge">J${i+1}</span>
+      <div class="history-info">
+        <div class="history-date">${formatDate(e.date)}</div>
+        <div class="history-amount">${fmt(e.amount)} DH</div>
+      </div>
+      <button class="edit-btn" data-index="${i}" title="Modifier">✏️</button>
+    </li>
+  `).join('');
+  list.querySelectorAll('.edit-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>editEntry(Number(btn.dataset.index)));
+  });
+}
+function renderArchives(){
+  const list = document.getElementById('archiveList');
+  if(!archives.length){
+    list.innerHTML = '<li class="empty-state">Aucun mois clôturé.</li>';
+    return;
+  }
+  list.innerHTML = archives.map((arch,i)=>`
+    <li class="archive-item">
+      <div class="archive-header" data-arch="${i}">
+        <span class="archive-name">📅 ${arch.name}</span>
+        <span class="archive-toggle" id="atoggle-${i}">▼</span>
+      </div>
+      <div class="archive-detail" id="adetail-${i}">
+        <div class="archive-stats">
+          <div class="archive-stat"><strong>${fmt(arch.initial)} DH</strong>Budget initial</div>
+          <div class="archive-stat"><strong>${fmt(arch.balance)} DH</strong>Restant</div>
+          <div class="archive-stat"><strong>${arch.totalDays} j</strong>Total jours</div>
+          <div class="archive-stat"><strong>${arch.history.length} j</strong>Jours travaillés</div>
+        </div>
+        <ul class="archive-entries">
+          ${arch.history.map((e,j)=>`
+            <li class="archive-entry">
+              <span style="color:var(--slate-soft);font-size:12px">J${j+1} · ${formatDate(e.date)}</span>
+              <span style="font-weight:600">${fmt(e.amount)} DH</span>
+            </li>
+          `).join('')}
+        </ul>
+      </div>
+    </li>
+  `).join('');
+  list.querySelectorAll('.archive-header').forEach(hdr=>{
+    hdr.addEventListener('click',()=>{
+      const i = hdr.dataset.arch;
+      const detail = document.getElementById('adetail-'+i);
+      const toggle = document.getElementById('atoggle-'+i);
+      const open = detail.classList.toggle('open');
+      toggle.textContent = open ? '▲' : '▼';
+    });
+  });
+}
+function render(){
+  renderSituation();
+  renderHistory();
+  renderArchives();
+}
+document.getElementById('gearBtn').addEventListener('click',()=>{
+  const card = document.getElementById('configCard');
+  const open = card.classList.toggle('open');
+  if(open){
+    document.getElementById('cfgInitial').value = data.initial||'';
+    document.getElementById('cfgDays').value = data.totalDays||'';
+  }
+});
+document.getElementById('saveConfigBtn').addEventListener('click',()=>{
+  const initial = parseFloat(document.getElementById('cfgInitial').value)||0;
+  const days = parseInt(document.getElementById('cfgDays').value)||0;
+  if(initial<=0||days<=0){alert('Veuillez saisir des valeurs valides.');return;}
+  data.initial = initial;
+  data.totalDays = days;
+  let totalSpent = 0;
+  data.history.forEach(h => totalSpent += h.amount);
+  data.balance = initial - totalSpent;
+  data.remainingDays = Math.max(0, days - data.history.length);
+  saveData(data);
+  render();
+  document.getElementById('configCard').classList.remove('open');
+});
+document.getElementById('entryDate').value = todayISO();
+document.getElementById('addEntryBtn').addEventListener('click',()=>{
+  const amount = parseFloat(document.getElementById('entryAmount').value);
+  const date = document.getElementById('entryDate').value;
+  if(!amount||amount<=0){alert('Saisissez un montant valide.');return;}
+  if(!date){alert('Saisissez une date.');return;}
+  if(data.initial===0){alert('Configurez d\'abord un budget via ⚙️.');return;}
+  data.history.push({amount,date});
+  data.balance = data.balance - amount;
+  data.remainingDays = Math.max(0, data.totalDays - data.history.length);
+  saveData(data);
+  render();
+  document.getElementById('entryAmount').value = '';
+  document.getElementById('entryDate').value = todayISO();
+});
+function editEntry(index){
+  const entry = data.history[index];
+  const newAmountStr = prompt('Nouveau montant (DH) :', fmt(entry.amount));
+  if(newAmountStr===null)return;
+  const newAmount = parseFloat(newAmountStr);
+  if(isNaN(newAmount)||newAmount<0){alert('Montant invalide.');return;}
+  const newDateStr = prompt('Nouvelle date (JJ/MM/AAAA) :', entry.date ? entry.date.split('-').reverse().join('/') : '');
+  if(newDateStr===null)return;
+  let newDate = entry.date;
+  const parts = newDateStr.split('/');
+  if(parts.length===3){
+    const [d,m,y]=parts;
+    if(d&&m&&y) newDate = y.padStart(4,'0')+'-'+m.padStart(2,'0')+'-'+d.padStart(2,'0');
+  }
+  const oldAmount = entry.amount;
+  data.history[index] = {amount:newAmount, date:newDate};
+  data.balance = data.balance + oldAmount - newAmount;
+  data.remainingDays = Math.max(0, data.totalDays - data.history.length);
+  saveData(data);
+  render();
+}
+document.getElementById('closeMonthBtn').addEventListener('click',()=>{
+  if(!data.initial){alert('Aucune donnée à clôturer.');return;}
+  const name = prompt('Nom du mois (ex: Juillet 2026) :');
+  if(!name||!name.trim())return;
+  archives.unshift({
+    name:name.trim(),
+    initial:data.initial,
+    balance:data.balance,
+    totalDays:data.totalDays,
+    history:[...data.history]
+  });
+  saveArchives(archives);
+  data = {initial:0,balance:0,totalDays:0,remainingDays:0,history:[]};
+  saveData(data);
+  render();
+});
+render();
+</script>
+</body>
+</html>
